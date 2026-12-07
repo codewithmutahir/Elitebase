@@ -42,6 +42,7 @@ type PunchPhase = "idle" | "location" | "face";
 
 const ENROLL_SAMPLE_COUNT = 3;
 const ENROLL_SAMPLE_GAP_MS = 350;
+const FACE_CAPTURE_MAX_SIDE = 640;
 const ENROLL_BANNER_KEY = "elitebase-portal-face-enrolled";
 const MOBILE_TIP_DISMISS_KEY = "elitebase-portal-mobile-tip-dismissed";
 /** Prefer a warm fix from page load if still fresh at punch. */
@@ -249,9 +250,13 @@ export function PortalClockView({ status }: PortalClockViewProps) {
   function captureFrame(): Blob | null {
     const video = videoRef.current;
     if (!video || !cameraReady) return null;
+    // Downscale before upload: face model works at ~480px, smaller payload = faster verify.
+    const srcW = video.videoWidth || 640;
+    const srcH = video.videoHeight || 640;
+    const scale = Math.min(1, FACE_CAPTURE_MAX_SIDE / Math.max(srcW, srcH));
     const canvas = document.createElement("canvas");
-    canvas.width = video.videoWidth || 640;
-    canvas.height = video.videoHeight || 640;
+    canvas.width = Math.round(srcW * scale);
+    canvas.height = Math.round(srcH * scale);
     const ctx = canvas.getContext("2d");
     if (!ctx) return null;
     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);

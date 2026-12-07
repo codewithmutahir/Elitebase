@@ -1,0 +1,13 @@
+2026-12-07T15:54:41.602Z DENY: .env access blocked
+2026-12-07T15:57:00.624Z DENY: sudo blocked
+2026-12-07T15:57:10.924Z DENY: recursive delete blocked
+2026-12-07T15:57:13.288Z DENY: .env access blocked
+2026-12-07T15:57:33.088Z DENY: sudo blocked
+2026-12-07T15:57:35.094Z ASK: Network call: approve karo
+2026-12-07T15:58:24.936Z ASK: Inline script: approve karo
+2026-12-07T15:58:44.715Z ASK: Inline script: approve karo
+2026-12-07T15:59:03.944Z ASK: Network call: approve karo
+2026-12-07T16:16:36.707Z ASK: Network call: approve karo
+2026-12-07T16:16:58.274Z ASK: Network call: approve karo
+2026-12-07T16:17:24.818Z ASK: Network call: approve karo
+2026-12-07T17:00:36.785Z ASK: Network call: approve karo
