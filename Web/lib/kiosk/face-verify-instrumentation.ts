@@ -1,8 +1,9 @@
 /**
- * Editable constant: when production face service switched buffalo_l → buffalo_sc.
- * Used to flag pre-switch enrollments for analysis (and Phase 2 re-enrollment).
+ * Editable constant: when the production face service model last changed.
+ * Enrollments created before this instant are on the old model and must re-enroll.
+ * 2026-12-08: switched back to buffalo_l (from buffalo_sc, which began 2026-07-18).
  */
-export const BUFFALO_SC_SWITCH_AT = "2026-07-18T00:00:00.000Z";
+export const BUFFALO_SC_SWITCH_AT = "2026-12-08T04:24:00.000Z";
 
 export const FACE_VERIFY_FAILURE_REASONS = [
   "NO_FACE_DETECTED",

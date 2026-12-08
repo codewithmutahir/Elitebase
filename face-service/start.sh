@@ -9,7 +9,7 @@ if [ "${USE_GUNICORN:-}" = "1" ]; then
     -w "$WORKERS" \
     -k uvicorn.workers.UvicornWorker \
     --bind "0.0.0.0:${PORT}" \
-    --timeout 60
+    --timeout 100
 fi
 
 exec uvicorn main:app --host 0.0.0.0 --port "$PORT"
