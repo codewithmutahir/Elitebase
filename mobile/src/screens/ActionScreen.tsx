@@ -213,7 +213,7 @@ export function ActionScreen() {
         label={submitting === "clock_in" ? "..." : "Clock In"}
         icon="log-in"
         bg={isClockedIn ? T.surfaceHi : T.success}
-        disabled={isClockedIn || loadingStatus || submitting !== null}
+        disabled={isClockedIn || onBreak || loadingStatus || submitting !== null}
         onPress={() => void handleAction("clock_in")}
       />
       <ActionButton
@@ -228,7 +228,7 @@ export function ActionScreen() {
         icon="coffee"
         bg={onBreak ? T.warning : T.surfaceHi}
         bordered={!onBreak}
-        disabled={!isClockedIn || loadingStatus || submitting !== null}
+        disabled={(!isClockedIn && !onBreak) || loadingStatus || submitting !== null}
         onPress={() => void handleAction(breakAction)}
         compact
       />
