@@ -12,7 +12,10 @@ import {
 } from "@/lib/kiosk/api";
 import { isAttendanceType } from "@/lib/kiosk/attendance";
 import { getEmployeeForTablet } from "@/lib/kiosk/employee-lookup";
-import { consumeFaceVerifyToken } from "@/lib/kiosk/face-verify-token";
+import {
+  consumeFaceVerifyToken,
+  consumePinVerifyToken,
+} from "@/lib/kiosk/face-verify-token";
 import {
   invokeRecordPunch,
   readIdempotencyKey,
@@ -26,6 +29,8 @@ type ClockActionBody = {
   /** @deprecated Ignored — use face_verify_token from verify-face. */
   face_match_score?: number;
   face_verify_token?: string;
+  /** Issued by get-employee after PIN match; used when face service is down. */
+  pin_verify_token?: string;
   idempotency_key?: string;
   client_timestamp?: string;
 };
@@ -63,20 +68,32 @@ export async function POST(request: NextRequest) {
     return jsonError("Employee not found.", 404);
   }
 
-  // Never trust client-supplied face_match_score. Only accept a short-lived
-  // server-issued token from a successful verify-face call.
+  // Never trust client-supplied face_match_score. Accept only a short-lived
+  // server-issued proof: face (verify-face) or PIN (get-employee fallback).
   let faceMatchScore: number | null = null;
-  const rawToken = String(body.face_verify_token ?? "").trim();
-  if (rawToken) {
-    const consumed = consumeFaceVerifyToken(rawToken, {
-      employeeId,
-      tabletId: tablet.id,
-      companyId: tablet.company_id,
-    });
+  const rawFaceToken = String(body.face_verify_token ?? "").trim();
+  const rawPinToken = String(body.pin_verify_token ?? "").trim();
+  const proofExpected = {
+    employeeId,
+    tabletId: tablet.id,
+    companyId: tablet.company_id,
+  };
+
+  if (rawFaceToken) {
+    const consumed = consumeFaceVerifyToken(rawFaceToken, proofExpected);
     if (!consumed) {
       return jsonError("Invalid or expired face verification. Scan again.", 403);
     }
     faceMatchScore = consumed.score;
+  } else if (rawPinToken) {
+    if (!consumePinVerifyToken(rawPinToken, proofExpected)) {
+      return jsonError("PIN verification expired. Enter your PIN again.", 403);
+    }
+  } else {
+    return jsonError(
+      "Verification required. Scan your face or enter your PIN.",
+      403
+    );
   }
 
   const idempotencyKey = readIdempotencyKey(

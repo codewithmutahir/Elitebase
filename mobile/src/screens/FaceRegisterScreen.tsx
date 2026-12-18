@@ -49,7 +49,7 @@ const SAMPLE_PROMPTS = [
 export function FaceRegisterScreen() {
   const route = useRoute<FaceRegisterRoute>();
   const navigation = useNavigation<FaceRegisterNavigation>();
-  const { employee } = route.params;
+  const { employee, pinVerifyToken } = route.params;
 
   const needsReenrollment = Boolean(employee.needs_reenrollment);
   const isReRegister = needsReenrollment || employee.face_registered;
@@ -151,7 +151,10 @@ export function FaceRegisterScreen() {
         };
 
         setTimeout(() => {
-          navigation.replace("Action", { employee: updatedEmployee });
+          navigation.replace("Action", {
+            employee: updatedEmployee,
+            pinVerifyToken,
+          });
         }, 1200);
       } catch (err) {
         setSampleUris([]);

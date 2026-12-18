@@ -8,7 +8,12 @@ import {
   Text,
   View,
 } from "react-native";
-import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import {
+  useFocusEffect,
+  useNavigation,
+  useRoute,
+} from "@react-navigation/native";
+import type { RouteProp } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { Feather } from "@expo/vector-icons";
 import Animated, {
@@ -33,6 +38,7 @@ import { hapticError, onPressHaptic } from "@/lib/kioskUi";
 import type { RootStackParamList, TabletConfig } from "@/types";
 
 type PinNavigation = NativeStackNavigationProp<RootStackParamList, "Pin">;
+type PinRoute = RouteProp<RootStackParamList, "Pin">;
 
 const PIN_LENGTH = 4;
 const MAX_FAILED_ATTEMPTS = 3;
@@ -65,6 +71,9 @@ function PinDot({ filled }: { filled: boolean }) {
 
 export function PinScreen() {
   const navigation = useNavigation<PinNavigation>();
+  const route = useRoute<PinRoute>();
+  /** True when the face service failed — PIN then verifies the employee. */
+  const faceUnavailable = Boolean(route.params?.faceUnavailable);
   const [pin, setPin] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -160,21 +169,37 @@ export function PinScreen() {
           return;
         }
 
-        const { employee } = await getEmployeeByPin(enteredPin);
+        const { employee, pin_verify_token: pinVerifyToken } =
+          await getEmployeeByPin(enteredPin);
         const kioskEmployee = toKioskEmployee(employee, tabletConfig.company_id);
         failedAttemptsRef.current = 0;
 
-        if (employee.needs_reenrollment) {
+        if (faceUnavailable) {
+          // Face service is down: PIN is the verifier, go straight to actions.
+          navigation.replace("Action", {
+            employee: kioskEmployee,
+            pinVerifyToken,
+          });
+        } else if (employee.needs_reenrollment) {
           // Model switch / forced re-scan — skip verify loop, go to guided re-enroll.
-          navigation.replace("FaceRegister", { employee: kioskEmployee });
+          navigation.replace("FaceRegister", {
+            employee: kioskEmployee,
+            pinVerifyToken,
+          });
         } else if (employee.has_face_descriptor) {
           navigation.replace("FaceScan", { employee: kioskEmployee });
         } else if (employee.face_registered) {
           // Registered before but no usable descriptor (e.g. reset): let them
           // confirm a re-register instead of treating it as first-time consent.
-          navigation.replace("FaceRegister", { employee: kioskEmployee });
+          navigation.replace("FaceRegister", {
+            employee: kioskEmployee,
+            pinVerifyToken,
+          });
         } else {
-          navigation.replace("Consent", { employee: kioskEmployee });
+          navigation.replace("Consent", {
+            employee: kioskEmployee,
+            pinVerifyToken,
+          });
         }
       } catch (err) {
         const message = getPinLookupErrorMessage(err);
@@ -195,7 +220,14 @@ export function PinScreen() {
         submitInFlightRef.current = false;
       }
     },
-    [isLockedOut, loading, navigation, startLockout, triggerShake]
+    [
+      faceUnavailable,
+      isLockedOut,
+      loading,
+      navigation,
+      startLockout,
+      triggerShake,
+    ]
   );
 
   useEffect(() => {
@@ -264,7 +296,11 @@ export function PinScreen() {
       <Text style={[styles.title, compact && styles.titleCompact]}>
         Enter your PIN
       </Text>
-      <Text style={styles.subtitle}>Clock in or out securely</Text>
+      <Text style={styles.subtitle}>
+        {faceUnavailable
+          ? "Face check is unavailable. Enter your PIN to continue."
+          : "Clock in or out securely"}
+      </Text>
 
       <Animated.View
         style={[

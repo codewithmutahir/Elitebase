@@ -418,11 +418,11 @@ export function FaceScanScreen() {
             <Text style={styles.managerBtnText}>Try again</Text>
           </Pressable>
           <Pressable
-            onPress={() => navigation.replace("Pin")}
+            onPress={() => navigation.replace("Pin", { faceUnavailable: true })}
             onPressIn={() => onPressHaptic("light")}
             style={({ pressed }) => [styles.pinBtn, pressed && styles.pressed]}
           >
-            <Text style={styles.pinBtnText}>Use PIN clock-in path</Text>
+            <Text style={styles.pinBtnText}>Clock in with PIN</Text>
           </Pressable>
           <Pressable
             onPress={handleBack}

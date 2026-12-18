@@ -34,7 +34,7 @@ const BULLETS = [
 export function ConsentScreen() {
   const route = useRoute<ConsentRoute>();
   const navigation = useNavigation<ConsentNavigation>();
-  const { employee } = route.params;
+  const { employee, pinVerifyToken } = route.params;
 
   const [companyName, setCompanyName] = useState("Your employer");
   const initials = employeeInitials(employee.full_name);
@@ -113,7 +113,7 @@ export function ConsentScreen() {
           <Pressable
             onPress={() => {
               void hapticMedium();
-              navigation.replace("FaceRegister", { employee });
+              navigation.replace("FaceRegister", { employee, pinVerifyToken });
             }}
             onPressIn={() => onPressHaptic("medium")}
             style={({ pressed }) => [

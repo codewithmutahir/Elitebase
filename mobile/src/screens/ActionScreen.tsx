@@ -65,7 +65,7 @@ function weekdayTime(date: Date) {
 export function ActionScreen() {
   const route = useRoute<ActionRoute>();
   const navigation = useNavigation<ActionNavigation>();
-  const { employee, faceVerifyToken } = route.params;
+  const { employee, faceVerifyToken, pinVerifyToken } = route.params;
 
   const [now, setNow] = useState(() => new Date());
   const [loadingStatus, setLoadingStatus] = useState(true);
@@ -142,6 +142,7 @@ export function ActionScreen() {
         const result = await clockAction(employee.id, type, {
           idempotencyKey,
           faceVerifyToken,
+          pinVerifyToken,
         });
         navigation.replace("Success", {
           employee,
@@ -166,7 +167,14 @@ export function ActionScreen() {
         setSubmitting(null);
       }
     },
-    [employee, faceVerifyToken, loadStatus, navigation, submitting]
+    [
+      employee,
+      faceVerifyToken,
+      pinVerifyToken,
+      loadStatus,
+      navigation,
+      submitting,
+    ]
   );
 
   const breakAction: AttendanceActionType = onBreak

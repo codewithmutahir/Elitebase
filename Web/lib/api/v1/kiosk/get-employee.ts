@@ -7,6 +7,7 @@ import {
   requireKioskTablet,
 } from "@/lib/kiosk/api";
 import { findEmployeeByPin } from "@/lib/kiosk/employee-lookup";
+import { issuePinVerifyToken } from "@/lib/kiosk/face-verify-token";
 
 export const runtime = "nodejs";
 
@@ -71,5 +72,12 @@ export async function POST(request: NextRequest) {
     return jsonError("Invalid PIN.", 404);
   }
 
-  return jsonOk({ employee: result.employee });
+  // Proof for clock-action when face verification is unavailable (PIN fallback).
+  const pinVerifyToken = issuePinVerifyToken({
+    employeeId: result.employee.id,
+    tabletId: tablet.id,
+    companyId: tablet.company_id,
+  });
+
+  return jsonOk({ employee: result.employee, pin_verify_token: pinVerifyToken });
 }

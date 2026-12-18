@@ -29,14 +29,16 @@ export type LeaveType = "paid_leave" | "unpaid_leave";
 export type RootStackParamList = {
   Setup: undefined;
   Idle: undefined;
-  Pin: undefined;
-  Consent: { employee: KioskEmployee };
-  FaceRegister: { employee: KioskEmployee };
+  /** faceUnavailable: came from face service failure → PIN is the verifier. */
+  Pin: { faceUnavailable?: boolean } | undefined;
+  Consent: { employee: KioskEmployee; pinVerifyToken?: string };
+  FaceRegister: { employee: KioskEmployee; pinVerifyToken?: string };
   FaceScan: { employee: KioskEmployee };
   Action: {
     employee: KioskEmployee;
     matchScore?: number;
     faceVerifyToken?: string;
+    pinVerifyToken?: string;
   };
   LeaveRequest: { employee: KioskEmployee };
   Success: {

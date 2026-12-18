@@ -56,7 +56,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   glowOuter: {
-    ...StyleSheet.absoluteFillObject,
+    position: "absolute", left: 0, right: 0, top: 0, bottom: 0,
     borderRadius: 9999,
     backgroundColor: "rgba(21,93,252,0.45)",
     shadowColor: kioskTheme.primary,

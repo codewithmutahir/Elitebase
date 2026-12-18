@@ -19,7 +19,7 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://elitebase-neon.vercel.app"
+        "EXPO_PUBLIC_API_URL": "https://elitebase.elitesolutionusa.com"
       }
     },
     "production": {
@@ -29,7 +29,7 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://elitebase-neon.vercel.app"
+        "EXPO_PUBLIC_API_URL": "https://elitebase.elitesolutionusa.com"
       }
     }
   },

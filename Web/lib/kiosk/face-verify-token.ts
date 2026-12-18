@@ -1,8 +1,22 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-const TOKEN_TTL_MS = 2 * 60 * 1000; // 2 minutes
+/**
+ * Short-lived server-signed proofs for clock-action.
+ * - "face": issued by verify-face after a successful face match.
+ * - "pin":  issued by get-employee after a successful PIN match (fallback when
+ *           the face service is down).
+ * A token of one kind is never accepted as the other.
+ */
+export type VerifyProofKind = "face" | "pin";
 
-type FaceVerifyPayload = {
+const TOKEN_TTL_MS: Record<VerifyProofKind, number> = {
+  face: 2 * 60 * 1000,
+  // Longer so the PIN can still be used through face enrollment screens.
+  pin: 5 * 60 * 1000,
+};
+
+type ProofPayload = {
+  kind: VerifyProofKind;
   employeeId: string;
   tabletId: string;
   companyId: string;
@@ -35,19 +49,17 @@ function fromB64url(value: string) {
   return Buffer.from(padded + pad, "base64");
 }
 
-/** Issue a short-lived proof after server-side face verify succeeds. */
-export function issueFaceVerifyToken(input: {
-  employeeId: string;
-  tabletId: string;
-  companyId: string;
-  score: number;
-}): string {
-  const payload: FaceVerifyPayload = {
+function issueProof(
+  kind: VerifyProofKind,
+  input: { employeeId: string; tabletId: string; companyId: string; score: number }
+): string {
+  const payload: ProofPayload = {
+    kind,
     employeeId: input.employeeId,
     tabletId: input.tabletId,
     companyId: input.companyId,
     score: input.score,
-    exp: Date.now() + TOKEN_TTL_MS,
+    exp: Date.now() + TOKEN_TTL_MS[kind],
   };
   const body = b64url(JSON.stringify(payload));
   const sig = b64url(
@@ -56,9 +68,9 @@ export function issueFaceVerifyToken(input: {
   return `${body}.${sig}`;
 }
 
-/** Validate proof for clock-action; returns server score or null. */
-export function consumeFaceVerifyToken(
+function consumeProof(
   token: string,
+  kind: VerifyProofKind,
   expected: { employeeId: string; tabletId: string; companyId: string }
 ): { score: number } | null {
   const parts = token.split(".");
@@ -81,15 +93,16 @@ export function consumeFaceVerifyToken(
     return null;
   }
 
-  let payload: FaceVerifyPayload;
+  let payload: ProofPayload;
   try {
-    payload = JSON.parse(fromB64url(body).toString("utf8")) as FaceVerifyPayload;
+    payload = JSON.parse(fromB64url(body).toString("utf8")) as ProofPayload;
   } catch {
     return null;
   }
 
   if (
     !payload ||
+    payload.kind !== kind ||
     typeof payload.exp !== "number" ||
     payload.exp < Date.now() ||
     payload.employeeId !== expected.employeeId ||
@@ -102,4 +115,39 @@ export function consumeFaceVerifyToken(
   }
 
   return { score: payload.score };
+}
+
+/** Issue a short-lived proof after server-side face verify succeeds. */
+export function issueFaceVerifyToken(input: {
+  employeeId: string;
+  tabletId: string;
+  companyId: string;
+  score: number;
+}): string {
+  return issueProof("face", input);
+}
+
+/** Validate face proof for clock-action; returns server score or null. */
+export function consumeFaceVerifyToken(
+  token: string,
+  expected: { employeeId: string; tabletId: string; companyId: string }
+): { score: number } | null {
+  return consumeProof(token, "face", expected);
+}
+
+/** Issue a short-lived proof after a PIN match (PIN fallback). */
+export function issuePinVerifyToken(input: {
+  employeeId: string;
+  tabletId: string;
+  companyId: string;
+}): string {
+  return issueProof("pin", { ...input, score: 0 });
+}
+
+/** Validate PIN proof for clock-action. */
+export function consumePinVerifyToken(
+  token: string,
+  expected: { employeeId: string; tabletId: string; companyId: string }
+): boolean {
+  return consumeProof(token, "pin", expected) !== null;
 }

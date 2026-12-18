@@ -42,6 +42,8 @@ export type GetEmployeeApiEmployee = {
 
 export type GetEmployeeResponse = {
   employee: GetEmployeeApiEmployee;
+  /** Server proof for clock-action when face verification is unavailable. */
+  pin_verify_token: string;
 };
 
 export async function getEmployeeByPin(
@@ -167,6 +169,8 @@ export type ClockActionRequestOptions = {
   idempotencyKey: string;
   /** Server-issued token from verify-face (preferred). */
   faceVerifyToken?: string;
+  /** Server-issued token from get-employee (PIN fallback). */
+  pinVerifyToken?: string;
   /** @deprecated Ignored by server — kept for type compat during rollout. */
   faceMatchScore?: number;
 };
@@ -223,6 +227,9 @@ export async function clockAction(
       client_timestamp: new Date().toISOString(),
       ...(options.faceVerifyToken
         ? { face_verify_token: options.faceVerifyToken }
+        : {}),
+      ...(!options.faceVerifyToken && options.pinVerifyToken
+        ? { pin_verify_token: options.pinVerifyToken }
         : {}),
     },
     {

@@ -6,21 +6,12 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "splash": {
-      "image": "./assets/icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#FFFFFF"
-    },
     "scheme": "elitebase-kiosk",
-    "newArchEnabled": true,
     "runtimeVersion": "1.0.0",
     "updates": {
       "url": "https://u.expo.dev/68679bef-3776-45ec-9319-f71d923bee79",
       "checkAutomatically": "ON_LOAD",
       "fallbackToCacheTimeout": 0
-    },
-    "androidNavigationBar": {
-      "visible": "immersive"
     },
     "androidStatusBar": {
       "hidden": true,
@@ -44,7 +35,16 @@
             "usesCleartextTraffic": false
           }
         }
-      ]
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/icon.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#FFFFFF"
+        }
+      ],
+      "expo-status-bar"
     ],
     "ios": {
       "supportsTablet": true,
