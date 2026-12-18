@@ -1,23 +1,23 @@
-import { Audio } from "expo-av";
+import { createAudioPlayer, type AudioPlayer } from "expo-audio";
 
-let successSound: Audio.Sound | null = null;
+let successPlayer: AudioPlayer | null = null;
 
 export async function loadSounds() {
   try {
-    const { sound } = await Audio.Sound.createAsync(
+    successPlayer?.remove();
+    successPlayer = createAudioPlayer(
       require("../../assets/sounds/success.mp3")
     );
-    successSound = sound;
   } catch {
-    successSound = null;
+    successPlayer = null;
   }
 }
 
 export async function playSuccess() {
   try {
-    if (successSound) {
-      await successSound.setPositionAsync(0);
-      await successSound.playAsync();
+    if (successPlayer) {
+      await successPlayer.seekTo(0);
+      successPlayer.play();
     }
   } catch {
     // ignore playback errors
@@ -26,9 +26,9 @@ export async function playSuccess() {
 
 export async function unloadSounds() {
   try {
-    await successSound?.unloadAsync();
+    successPlayer?.remove();
   } catch {
     // ignore
   }
-  successSound = null;
+  successPlayer = null;
 }
