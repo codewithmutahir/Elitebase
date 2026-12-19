@@ -180,7 +180,16 @@ function SheetContent({
       onClose={() => setOpen(false)}
       data-slot="sheet"
       sx={{ zIndex: (theme) => theme.zIndex.modal + 1 }}
+      transitionDuration={{ enter: 225, exit: 220 }}
       slotProps={{
+        transition: {
+          // Enter keeps MUI's default ease-out; close uses a subtle ease-out
+          // (decelerates into place, no overshoot).
+          easing: {
+            enter: "cubic-bezier(0, 0, 0.2, 1)",
+            exit: "cubic-bezier(0.16, 1, 0.3, 1)",
+          },
+        },
         backdrop: {
           className: overlayClassName,
         },

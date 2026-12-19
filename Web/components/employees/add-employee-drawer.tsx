@@ -46,7 +46,16 @@ export function AddEmployeeDrawer({
   departmentOptions,
 }: AddEmployeeDrawerProps) {
   const [state, formAction, pending] = useActionState(addEmployee, initialState);
-  const showSuccess = Boolean(state?.plainPin);
+  // useActionState keeps the last result after close; remember the dismissed
+  // result so the success view doesn't re-open the sheet. A new submit yields a
+  // new state object, so the success view shows again for the next employee.
+  const [dismissedState, setDismissedState] = useState<AddEmployeeState | null>(null);
+  const showSuccess = Boolean(state?.plainPin) && state !== dismissedState;
+
+  function handleSuccessClose() {
+    setDismissedState(state ?? null);
+    onClose();
+  }
   const [payType, setPayType] = useState<"hourly" | "salary">("hourly");
   const [workingDays, setWorkingDays] = useState<number[]>([1, 2, 3, 4, 5]);
 
@@ -65,7 +74,7 @@ export function AddEmployeeDrawer({
     <Sheet
       open={open || showSuccess}
       onOpenChange={(nextOpen) => {
-        if (!nextOpen) onClose();
+        if (!nextOpen) handleSuccessClose();
       }}
     >
       <SheetContent
@@ -138,7 +147,7 @@ export function AddEmployeeDrawer({
                   type="button"
                   variant="outline"
                   className="w-full border-[var(--eb-border)] bg-transparent text-[var(--eb-text)] hover:bg-[var(--eb-hover-overlay)]"
-                  onClick={onClose}
+                  onClick={handleSuccessClose}
                 >
                   Done
                 </Button>
